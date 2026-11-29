@@ -87,6 +87,7 @@ fs.writeFileSync(path.join(root,'public/images/help-me-forecast/hero.svg'),svg()
 const mobileSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="470" height="934" viewBox="0 0 470 934" role="img"><title>Help Me Forecast personnel conversation</title><desc>The guide explains personnel and asks a café owner for annual salary and staffing levels.</desc><defs><style>@font-face{font-family:Mulish;src:url(data:font/ttf;base64,${font}) format('truetype');font-weight:200 1000}text{font-family:Mulish,sans-serif}</style></defs><g transform="translate(-1098 -82)">${mobilePanel}</g></svg>`;
 fs.writeFileSync(path.join(root,'public/images/help-me-forecast/hero-mobile.svg'),mobileSvg);
 // Card artwork isolates the conversation at a readable scale, with the rest
-// of the panel continuing below the frame.
-const cardSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="510" height="974" viewBox="0 0 510 974" role="img"><title>Help Me Forecast personnel conversation</title>${defs}<defs><clipPath id="conversationCard"><rect x="20" y="20" width="470" height="934" rx="14"/></clipPath></defs><g filter="url(#shadow)"><g clip-path="url(#conversationCard)"><g transform="translate(-1078 -62)">${s}</g></g></g></svg>`;
+// of the panel continuing below the frame. Shadow only the background shape:
+// the conversation stays outside the filter so its text remains vector-sharp.
+const cardSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="510" height="974" viewBox="0 0 510 974" role="img"><title>Help Me Forecast personnel conversation</title>${defs}<defs><clipPath id="conversationCard"><rect x="20" y="20" width="470" height="934" rx="14"/></clipPath></defs><g filter="url(#shadow)">${rect(20,20,470,934,'#f9f7fc',14)}</g><g clip-path="url(#conversationCard)"><g transform="translate(-1078 -62)">${mobilePanel}</g></g></svg>`;
 fs.writeFileSync(path.join(root,'public/images/help-me-forecast/featured-sidebar.svg'),cardSvg);
