@@ -61,6 +61,7 @@ rows.forEach(([label,values,type],n)=>{let y=396+n*43;const group=type==='group'
 ['July','Aug','Sept','Oct','Nov','Dec','2026'].forEach((m,n)=>s+=text(704+n*102,380,m==='2026'?m:`${m} '26`,12,800,'#26313e','text-anchor="end"'));
 s+=`<path d="M314 82V1016" stroke="#dfe3e7" stroke-width="1"/>`;
 // Docked conversational panel: exact app chrome, reply bubbles, and personnel form.
+const panelStart = s.length;
 s+=`<g transform="translate(0 -51)">`+rect(1098,133,470,934,'#f9f7fc')+`<path d="M1098 133V1067" stroke="#e2deeb"/>`+rect(1098,133,470,50,'#fff')+line(1098,183,1568,183);
 s+=`<image href="data:image/svg+xml;base64,${ai}" x="1112" y="146" width="24" height="24"/>`+text(1146,158,'Help Me Forecast',15,800,'#202d41','dominant-baseline="central"');
 s+=rect(1454,142,28,25,'#fff',3,'#d9dddf')+icon('NotePencil',1460,147,16,'#6840a5')+icon('Sidebar',1494,147,17)+icon('X',1533,147,17);
@@ -76,11 +77,15 @@ s+=rect(1158,781,348,34,'#fff',2,'#e2e4e8')+text(1167,804,'$',14,400,'#89909a')+
 s+=text(1158,854,'Your salary — FTEs',14,800)+text(1158,875,'Full-time-equivalents. For example, half-time is 0.5.',11,400,'#7a8089');
 s+=icon('MinusCircle',1158,888,17,'#7a8089')+rect(1184,882,291,25,'#fff',2,'#e2e4e8')+text(1329,900,'1',12,700,'#26313e','text-anchor="middle"')+icon('PlusCircle',1487,888,17,'#7a8089');
 s+=lines(1142,934,['* Pre-populated numbers are AI estimates based on your plan','and reference files.'],10,400,'#7a8089',16)+line(1120,963,1544,963)+rect(1497,973,31,23,'#652fd0',3)+icon('ArrowRight',1505,977,15,'#fff');
+// Export the panel on its own for mobile. Keep text out of the full-scene
+// shadow filter and its intermediate bitmap so it can render as sharp vectors.
+const mobilePanel = s.slice(panelStart).replace(' filter="url(#cardShadow)"', '') + '</g>';
 s+='</g></g>';
 const defs=`<defs><style>@font-face{font-family:Mulish;src:url(data:font/ttf;base64,${font}) format('truetype');font-weight:200 1000}text{font-family:Mulish,sans-serif}</style><clipPath id="app"><rect x="32" y="32" width="1536" height="984" rx="14"/></clipPath><linearGradient id="area" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#b9ceeb"/><stop offset="1" stop-color="#f8fbff"/></linearGradient><filter id="cardShadow" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="2" flood-color="#202d41" flood-opacity=".08"/></filter><filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#263247" flood-opacity=".18"/></filter></defs>`;
-const svg = (mobile=false)=>`<svg xmlns="http://www.w3.org/2000/svg" width="${mobile?470:1600}" height="${mobile?934:1060}" viewBox="${mobile?'1098 82 470 934':'0 0 1600 1060'}" role="img"><title>LivePlan forecast with the Help Me Forecast personnel conversation</title><desc>A café’s Expenses and Costs table sits alongside a guided conversation explaining personnel and asking the owner for annual salary and staffing levels.</desc>${defs}<g filter="url(#shadow)">${s}</g></svg>`;
+const svg = ()=>`<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1060" viewBox="0 0 1600 1060" role="img"><title>LivePlan forecast with the Help Me Forecast personnel conversation</title><desc>A café’s Expenses and Costs table sits alongside a guided conversation explaining personnel and asking the owner for annual salary and staffing levels.</desc>${defs}<g filter="url(#shadow)">${s}</g></svg>`;
 fs.writeFileSync(path.join(root,'public/images/help-me-forecast/hero.svg'),svg());
-fs.writeFileSync(path.join(root,'public/images/help-me-forecast/hero-mobile.svg'),svg(true));
+const mobileSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="470" height="934" viewBox="0 0 470 934" role="img"><title>Help Me Forecast personnel conversation</title><desc>The guide explains personnel and asks a café owner for annual salary and staffing levels.</desc><defs><style>@font-face{font-family:Mulish;src:url(data:font/ttf;base64,${font}) format('truetype');font-weight:200 1000}text{font-family:Mulish,sans-serif}</style></defs><g transform="translate(-1098 -82)">${mobilePanel}</g></svg>`;
+fs.writeFileSync(path.join(root,'public/images/help-me-forecast/hero-mobile.svg'),mobileSvg);
 // Card artwork isolates the conversation at a readable scale, with the rest
 // of the panel continuing below the frame.
 const cardSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="510" height="974" viewBox="0 0 510 974" role="img"><title>Help Me Forecast personnel conversation</title>${defs}<defs><clipPath id="conversationCard"><rect x="20" y="20" width="470" height="934" rx="14"/></clipPath></defs><g filter="url(#shadow)"><g clip-path="url(#conversationCard)"><g transform="translate(-1078 -62)">${s}</g></g></g></svg>`;
